@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Redirect</title>
+</head>
+<body>
+    <h1>Test Dashboard Redirect</h1>
+    <button onclick="testRedirect()">Test Admin Dashboard</button>
+    <button onclick="testStudentDashboard()">Test Student Dashboard</button>
+    <div id="result"></div>
+
+    <script>
+        async function testRedirect() {
+            try {
+                // Test admin login
+                const response = await fetch('/api/auth/login', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        username: 'admin@demo-school.edu',
+                        password: 'admin123'
+                    }),
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok) {
+                    document.getElementById('result').innerHTML = `
+                        <h3>✅ Admin Login Successful!</h3>
+                        <p><strong>Role:</strong> ${data.user.role}</p>
+                        <p><strong>Redirect URL:</strong> /${data.user.role}</p>
+                        <p><a href="/${data.user.role}" target="_blank">Click to go to Admin Dashboard</a></p>
+                    `;
+                    
+                    // Set cookie
+                    document.cookie = `session=${data.token}; path=/; max-age=86400`;
+                    
+                    // Test redirect after 2 seconds
+                    setTimeout(() => {
+                        window.location.href = `/${data.user.role}`;
+                    }, 2000);
+                } else {
+                    document.getElementById('result').innerHTML = `<h3>❌ Login Failed: ${data.error}</h3>`;
+                }
+            } catch (error) {
+                document.getElementById('result').innerHTML = `<h3>❌ Error: ${error.message}</h3>`;
+            }
+        }
+
+        async function testStudentDashboard() {
+            try {
+                // Test student login
+                const response = await fetch('/api/auth/login', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        username: 'testuser4',
+                        password: 'password123'
+                    }),
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok) {
+                    document.getElementById('result').innerHTML = `
+                        <h3>✅ Student Login Successful!</h3>
+                        <p><strong>Role:</strong> ${data.user.role}</p>
+                        <p><strong>Redirect URL:</strong> /${data.user.role}</p>
+                        <p><a href="/${data.user.role}" target="_blank">Click to go to Student Dashboard</a></p>
+                    `;
+                    
+                    // Set cookie
+                    document.cookie = `session=${data.token}; path=/; max-age=86400`;
+                    
+                    // Test redirect after 2 seconds
+                    setTimeout(() => {
+                        window.location.href = `/${data.user.role}`;
+                    }, 2000);
+                } else {
+                    document.getElementById('result').innerHTML = `<h3>❌ Login Failed: ${data.error}</h3>`;
+                }
+            } catch (error) {
+                document.getElementById('result').innerHTML = `<h3>❌ Error: ${error.message}</h3>`;
+            }
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Authentication</title>
+</head>
+<body>
+    <h1>Authentication Test</h1>
+    <div id="status"></div>
+    <button onclick="testAuth()">Test Authentication</button>
+    <button onclick="testDashboard()">Test Dashboard Access</button>
+
+    <script>
+        async function testAuth() {
+            try {
+                // Test login
+                const response = await fetch('/api/auth/login', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        username: 'admin@demo-school.edu',
+                        password: 'admin123'
+                    }),
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok) {
+                    document.getElementById('status').innerHTML = `
+                        <h3>✅ Login Successful!</h3>
+                        <p><strong>Token:</strong> ${data.token.substring(0, 50)}...</p>
+                        <p><strong>User Role:</strong> ${data.user.role}</p>
+                        <p><strong>User ID:</strong> ${data.user._id}</p>
+                    `;
+                    
+                    // Set cookie
+                    document.cookie = `session=${data.token}; path=/; max-age=86400`;
+                    
+                    // Test dashboard access
+                    setTimeout(() => {
+                        testDashboard();
+                    }, 1000);
+                } else {
+                    document.getElementById('status').innerHTML = `<h3>❌ Login Failed: ${data.error}</h3>`;
+                }
+            } catch (error) {
+                document.getElementById('status').innerHTML = `<h3>❌ Error: ${error.message}</h3>`;
+            }
+        }
+
+        async function testDashboard() {
+            try {
+                const response = await fetch('/admin', {
+                    method: 'GET',
+                    credentials: 'include'
+                });
+                
+                if (response.ok) {
+                    document.getElementById('status').innerHTML += `
+                        <h3>✅ Dashboard Access Successful!</h3>
+                        <p><strong>Status:</strong> ${response.status}</p>
+                        <p><a href="/admin" target="_blank">Open Admin Dashboard</a></p>
+                    `;
+                } else {
+                    document.getElementById('status').innerHTML += `
+                        <h3>❌ Dashboard Access Failed!</h3>
+                        <p><strong>Status:</strong> ${response.status}</p>
+                    `;
+                }
+            } catch (error) {
+                document.getElementById('status').innerHTML += `<h3>❌ Dashboard Error: ${error.message}</h3>`;
+            }
+        }
+    </script>
+</body>
+</html>

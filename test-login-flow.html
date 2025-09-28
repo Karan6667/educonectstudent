@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login Flow Test</title>
+</head>
+<body>
+    <h1>Login Flow Test</h1>
+    <form id="loginForm">
+        <div>
+            <label for="username">Username/Email:</label>
+            <input type="text" id="username" name="username" value="admin@demo-school.edu" required>
+        </div>
+        <div>
+            <label for="password">Password:</label>
+            <input type="password" id="password" name="password" value="admin123" required>
+        </div>
+        <button type="submit">Login</button>
+    </form>
+    
+    <div id="result"></div>
+
+    <script>
+        document.getElementById('loginForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const formData = new FormData(e.target);
+            const data = {
+                username: formData.get('username'),
+                password: formData.get('password')
+            };
+            
+            try {
+                const response = await fetch('/api/auth/login', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(data),
+                });
+                
+                const result = await response.json();
+                
+                if (response.ok) {
+                    document.getElementById('result').innerHTML = `
+                        <h3>✅ Login Successful!</h3>
+                        <p><strong>Role:</strong> ${result.user.role}</p>
+                        <p><strong>Name:</strong> ${result.user.firstName} ${result.user.lastName}</p>
+                        <p><strong>Email:</strong> ${result.user.email}</p>
+                        <p><strong>Redirect URL:</strong> /${result.user.role}</p>
+                        <p><a href="/${result.user.role}" target="_blank">Go to Dashboard</a></p>
+                    `;
+                    
+                    // Set cookie
+                    document.cookie = `session=${result.token}; path=/; max-age=86400`;
+                    
+                    // Redirect after 2 seconds
+                    setTimeout(() => {
+                        window.location.href = `/${result.user.role}`;
+                    }, 2000);
+                } else {
+                    document.getElementById('result').innerHTML = `
+                        <h3>❌ Login Failed</h3>
+                        <p><strong>Error:</strong> ${result.error}</p>
+                    `;
+                }
+            } catch (error) {
+                document.getElementById('result').innerHTML = `
+                    <h3>❌ Network Error</h3>
+                    <p><strong>Error:</strong> ${error.message}</p>
+                `;
+            }
+        });
+    </script>
+</body>
+</html>
